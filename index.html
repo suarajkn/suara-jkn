@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Animasi SUARA JKN Halus</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Old+Standard+TT&display=swap');
+
+    body {
+      font-family: 'Old Standard TT', serif;
+      background: #f0f8ff;
+      margin: 0;
+      padding: 0 0 60px 0; /* ruang footer */
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      color: #0d47a1;
+    }
+
+    .marquee-container {
+      width: 100%;
+      overflow: hidden;
+      border: 2px solid #0d47a1;
+      border-radius: 8px;
+      background: #e3f2fd;
+      max-width: 600px;
+      margin: 30px auto 10px auto;
+      padding: 10px 0;
+      box-sizing: border-box;
+    }
+
+    .marquee {
+      display: inline-flex;
+      white-space: nowrap;
+      font-size: 3rem;
+      font-weight: bold;
+      color: #0d47a1;
+      min-width: 200%;
+      animation: marqueeSmooth 20s linear infinite;
+      will-change: transform;
+      backface-visibility: hidden;
+    }
+
+    .marquee span {
+      display: inline-block;
+      padding-right: 3rem; /* spasi antar teks */
+    }
+
+    @keyframes marqueeSmooth {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
+      }
+    }
+
+    .kepanjangan {
+      font-style: italic;
+      font-size: 1.2rem;
+      color: #1565c0;
+      max-width: 600px;
+      margin: 0 auto 20px auto;
+    }
+
+    .form-container {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+      max-width: 600px;
+      width: 90%;
+      box-sizing: border-box;
+    }
+
+    footer {
+      margin-top: auto;
+      padding: 15px 0;
+      font-size: 0.85rem;
+      color: #555;
+      font-style: normal;
+      width: 100%;
+      text-align: center;
+      background: #e3f2fd;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="marquee-container">
+    <div class="marquee">
+      <span>SUARA JKN</span>
+      <span>SUARA JKN</span>
+    </div>
+  </div>
+
+  <div class="kepanjangan">
+    (<em>sistem, unggah, aspirasi, respon, aktif</em>)
+  </div>
+
+  <div class="form-container">
+    <h1 style="color:#0d47a1; font-weight:700; font-size:1.5rem; margin-bottom:1rem;">Form Keluhan Suara JKN</h1>
+    <form id="keluhanForm" style="display:flex; flex-direction: column; gap:1rem; text-align:left;">
+      <label>
+        Nama:<br />
+        <input type="text" name="nama" required style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px;" />
+      </label>
+      <label>
+        No HP:<br />
+        <input type="tel" name="nohp" required pattern="[0-9]+" style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px;" />
+      </label>
+      <label>
+        Jenis Kelamin:<br />
+        <select name="jenisKelamin" required style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px;">
+          <option value="" disabled selected>Pilih...</option>
+          <option value="Laki-laki">Laki-laki</option>
+          <option value="Perempuan">Perempuan</option>
+        </select>
+      </label>
+      <label>
+        Lokasi Puskesmas:<br />
+        <input type="text" name="lokasiPuskesmas" required style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px;" />
+      </label>
+      <label>
+        Tujuan Keluhan:<br />
+        <select name="tujuanKeluhan" required style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px;">
+          <option value="" disabled selected>Pilih tujuan...</option>
+          <option value="BPJS">BPJS</option>
+          <option value="Dinas Kesehatan">Dinas Kesehatan</option>
+          <option value="Puskesmas">Puskesmas</option>
+        </select>
+      </label>
+      <label>
+        Keluhan:<br />
+        <textarea name="keluhan" rows="4" required style="width:100%; padding:8px; border:1px solid #ccc; border-radius:4px;"></textarea>
+      </label>
+      <button type="submit" style="background:#0d47a1; color:white; padding:12px; border:none; border-radius:6px; font-weight:bold; cursor:pointer; transition: background-color 0.3s;">
+        Kirim Keluhan
+      </button>
+    </form>
+    <p id="responseMessage" style="margin-top:1rem; text-align:center; font-weight:bold;"></p>
+  </div>
+
+  <footer>
+    kepuasan anda adalah prioritas kami
+  </footer>
+
+  <script>
+    const form = document.getElementById('keluhanForm');
+    const responseMessage = document.getElementById('responseMessage');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const data = {
+        nama: form.nama.value.trim(),
+        nohp: form.nohp.value.trim(),
+        jenisKelamin: form.jenisKelamin.value,
+        lokasiPuskesmas: form.lokasiPuskesmas.value.trim(),
+        tujuanKeluhan: form.tujuanKeluhan.value,
+        keluhan: form.keluhan.value.trim()
+      };
+
+      try {
+        const res = await fetch('http://localhost:3000/keluhan', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+
+        if (res.ok) {
+          responseMessage.textContent = result.message;
+          responseMessage.style.color = 'green';
+          form.reset();
+        } else {
+          responseMessage.textContent = result.error || 'Terjadi kesalahan';
+          responseMessage.style.color = 'red';
+        }
+      } catch (error) {
+        responseMessage.textContent = 'Gagal menghubungi server';
+        responseMessage.style.color = 'red';
+      }
+    });
+  </script>
+
+</body>
+</html>
